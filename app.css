@@ -1,0 +1,115 @@
+:root {
+  --bg: #f6f6f7; --panel: #fff; --text: #1d1c1d; --muted: #616061; --line: #e2e2e4;
+  --accent: #4a154b; --accent-text: #fff; --slack-dark: #1a1d21;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121315; --panel: #1c1d20; --text: #ececed; --muted: #a3a3a8; --line: #2e2f33; --accent: #c6a3c8; --accent-text: #1a1d21; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+
+header { display: flex; align-items: center; gap: 12px; padding: 20px 32px 0; max-width: 1200px; margin: 0 auto; }
+header h1 { font-size: 20px; margin: 0; }
+header p { margin: 0; color: var(--muted); }
+
+main { max-width: 1200px; margin: 0 auto; padding: 20px 32px 48px; }
+
+/* Drop zone on top, Edit panel full width below it. */
+.input { display: grid; gap: 12px; }
+
+.drop {
+  display: grid; place-items: center; text-align: center; height: 220px; padding: 16px;
+  border: 2px dashed var(--line); border-radius: 12px; background: var(--panel); cursor: pointer;
+  color: var(--muted); transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop:focus-visible, .drop.over { border-color: var(--accent); outline: none; }
+.drop strong { color: var(--text); }
+.drop small { display: block; margin-top: 10px; font-size: 12px; }
+/* Once an image is loaded the editor shows it, so the drop zone shrinks to a one-line bar. */
+.drop.has-image { height: auto; padding: 10px 16px; }
+.drop.has-image #drop-text, .drop:not(.has-image) #drop-again { display: none; }
+kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+input[type=range] { accent-color: var(--accent); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 12px; }
+#status { color: var(--muted); }
+#status.error { color: #d23c3c; }
+button {
+  font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer;
+  background: var(--accent); color: var(--accent-text);
+}
+button:disabled { opacity: .4; cursor: default; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.pair span { display: grid; place-items: center; padding: 14px 0; }
+.pair span:first-child { background: var(--slack-dark); }
+.pair span:last-child { background: #fff; }
+.pair img { width: 64px; height: 64px; image-rendering: auto; }
+.big .pair img { width: 32px; height: 32px; }
+.big .tiles { display: grid; grid-template-columns: 32px 32px; }
+.meta { padding: 8px 10px; display: grid; gap: 2px; }
+.meta code { font: 12px ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.meta .sub { color: var(--muted); font-size: 11px; }
+.meta a { color: var(--accent); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.meta a:hover { text-decoration: underline; }
+
+button.secondary { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button.link { background: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; }
+
+.cutout { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; }
+.cutout[hidden] { display: none; }
+.cutout-preview { position: relative; flex: none; width: 400px; height: 400px; display: flex; align-items: center;
+  justify-content: center; overflow: hidden; border-radius: 8px; background: var(--bg); }
+.cutout-preview[hidden] { display: none; }
+.cutout-stage { position: relative; line-height: 0; background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.cutout-stage canvas { display: block; }
+.cutout-stage canvas[hidden] { display: none; }
+#cutout-canvas { position: relative; cursor: none; touch-action: none; }
+.cutout-stage { transform-origin: 50% 50%; transition: transform .2s ease; }
+.learn-count { color: var(--muted); font-size: 12px; }
+.cutout-stage.magic #cutout-canvas { cursor: crosshair; }
+.cutout-stage .ghost, .cutout-stage .overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cutout-stage .ghost { opacity: var(--ghost, .4); }
+/* Tints only the removed areas red: the cutout above covers the parts that are kept. */
+.cutout-stage .ghost-tint { position: absolute; inset: 0; pointer-events: none; background: rgb(255 30 80 / .35); }
+.cutout-stage .ghost-tint[hidden], .cutout-stage.comparing .ghost-tint { display: none; }
+.cutout-stage.comparing .ghost { opacity: 1; }
+.cutout-stage.comparing #cutout-canvas, .cutout-stage.comparing .overlay { opacity: 0; }
+.cutout-body h2 { margin: 0; font-size: 15px; }
+.cutout-stage .overlay { z-index: 1; }
+.brush-ring { position: absolute; left: 0; top: 0; z-index: 2; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid #fff; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.touchup { display: grid; gap: 10px; }
+#compare { user-select: none; touch-action: none; }
+.touchup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.touchup label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.touchup label.check { font-weight: 400; font-size: 13px; color: var(--text); }
+.touchup [hidden], .brush-ring[hidden] { display: none; }
+.seg { display: flex; gap: 4px; }
+button.secondary[aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
+.cutout-body { flex: 1 1 280px; min-width: 0; display: grid; gap: 10px; }
+.cutout-body p { margin: 0; }
+.cutout-body .name-row { display: grid; gap: 4px; max-width: 280px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.cutout-body .name-row input {
+  font: inherit; font-size: 14px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+}
+.cutout-body progress { width: 280px; accent-color: var(--accent); }
+.cutout-actions { display: flex; gap: 8px; }
+
+/* Framing controls sit under the touch-up tools; the frame square itself is drawn on the edit image. */
+.framing { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.framing[hidden] { display: none; }
+.framing h2 { margin: 0; font-size: 14px; }
+.framing p { margin: 0; color: var(--muted); }
+.framing label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.framing output { font-weight: 400; min-width: 3.5em; }
+.frame-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.cutout-preview.framing-tool, .cutout-preview.framing-tool #cutout-canvas { cursor: move; touch-action: none; }
+.cutout-preview.dragging, .cutout-preview.dragging #cutout-canvas { cursor: grabbing; }

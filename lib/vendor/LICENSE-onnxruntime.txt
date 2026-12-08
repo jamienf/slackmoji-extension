@@ -1,0 +1,2 @@
+onnxruntime-web (ort-wasm-simd-threaded.asyncify.*) is MIT licensed, Copyright (c) Microsoft Corporation.
+https://github.com/microsoft/onnxruntime/blob/main/LICENSE
