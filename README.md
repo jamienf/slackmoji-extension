@@ -3,6 +3,10 @@
 Turn any image into a pack of Slack emoji (128x128, each under Slack's 128 KB limit), right in Chrome.
 Everything happens on your computer; your images are never uploaded anywhere.
 
+![Editing an image and cutting it out](screenshots/editor.png)
+
+![The generated emoji pack](screenshots/emoji-pack.png)
+
 ## Install
 
 1. Double-click the zip to unzip it, and move the `slackmoji-extension` folder somewhere permanent
